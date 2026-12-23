@@ -1,0 +1,1120 @@
+:root {
+    --blue: #397bff;
+    --purple: #a345ef;
+    --red: #fa397a;
+    --armor: #639fff;
+    --health: #ba3657;
+    --hunger: #e9b86a;
+    --thirst: #61c9f4;
+    --voice: #b47afb;
+    --active: #70dca6;
+    --warning: #ff626d;
+    --background: rgba(17, 16, 24, 0.88);
+    --gradient: linear-gradient(
+        100deg,
+        var(--blue),
+        var(--purple),
+        var(--red)
+    );
+}
+
+* {
+    box-sizing: border-box;
+    user-select: none;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: transparent;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #fff;
+    pointer-events: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+#hud {
+    position: fixed;
+    inset: 0;
+}
+
+/* ZYVERA Branding */
+
+#branding {
+    position: absolute;
+    top: 2vh;
+    right: 1.5vw;
+    text-align: right;
+}
+
+.brand-name {
+    font-size: clamp(24px, 1.9vw, 42px);
+    font-weight: 900;
+    letter-spacing: 5px;
+    background: var(--gradient);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.brand-subtitle {
+    font-size: 9px;
+    letter-spacing: 3px;
+    font-weight: 600;
+    color: #e0dce8;
+}
+
+#cash-display {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+#cash-display span {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: #c0bdc9;
+}
+
+#cash {
+    font-size: 20px;
+    font-weight: 600;
+    text-shadow: 0 2px 5px #000;
+}
+
+/* Spielerstatus */
+
+#player-status {
+    position: absolute;
+    bottom: 2.2vh;
+    left: 1.5vw;
+    width: clamp(220px, 13vw, 300px);
+}
+
+#health-container {
+    position: relative;
+    height: 32px;
+    padding: 4px;
+    border-radius: 6px;
+    background: var(--background);
+}
+
+.health-track {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.07);
+}
+
+#health-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(
+        90deg, #92233e, #dc4866
+    );
+    border-radius: 3px;
+    transition: width 500ms ease-out;
+}
+
+.health-content {
+    position: absolute;
+    inset: 0;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 3px #000;
+}
+
+/* Dynamische Schutzweste */
+
+.armor-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+#armor-outline {
+    stroke: var(--armor);
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+    transition: stroke-dasharray 900ms ease-out;
+    filter: drop-shadow(0 0 3px #397bff);
+}
+
+.armor-hit #armor-outline {
+    animation: armorDamage 600ms ease-out;
+}
+
+.health-hit {
+    animation: healthDamage 500ms ease-out;
+}
+
+@keyframes armorDamage {
+    0% {
+        stroke: #e1f4ff;
+        filter: drop-shadow(0 0 9px #639fff);
+    }
+    100% {
+        stroke: var(--armor);
+        filter: drop-shadow(0 0 3px #397bff);
+    }
+}
+
+@keyframes healthDamage {
+    0% {
+        box-shadow: 0 0 14px #ff304f;
+    }
+    100% {
+        box-shadow: none;
+    }
+}
+
+/* Momentane Sprintreserve */
+#dog-sprint {
+    position: fixed; left: 1.5vw; bottom: calc(2.2vh + 94px);
+    width: clamp(220px, 13vw, 300px);
+}
+#stamina[data-phase="run"] { --energy: #6ae1d2; }
+#stamina[data-phase="sprint"] { --energy: #6acbff; }
+#stamina[data-phase="recover"] { --energy: #77f2ae; }
+#stamina.low { --energy: #ff9771; }
+#stamina {
+    --energy: var(--active);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 3px;
+    height: 24px;
+    padding: 0 11px 0 8px;
+    background: var(--background);
+    border-radius: 5px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+#stamina svg {
+    width: 14px;
+    height: 14px;
+    margin-right: -4px;
+    fill: var(--energy);
+}
+
+#stamina-track {
+    flex: 1;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.16);
+    overflow: hidden;
+}
+
+#stamina-fill {
+    height: 100%;
+    width: 0;
+    background: var(--energy);
+    border-radius: inherit;
+    transition: width 200ms linear, background 180ms;
+}
+
+#stamina-value {
+    min-width: 39px;
+    text-align: right;
+    color: var(--energy);
+    font-size: 11px;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Hunger, Durst und Voice */
+
+.status-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 6px;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 6px;
+    border-radius: 5px;
+    background: var(--background);
+    min-width: 0;
+}
+
+.status-item svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hunger {
+    color: var(--hunger);
+}
+
+.thirst {
+    color: var(--thirst);
+}
+
+.voice {
+    color: var(--voice);
+}
+
+.status-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.status-info span {
+    display: block;
+    font-size: 8px;
+    letter-spacing: 0.5px;
+    color: #bcb8c7;
+}
+
+.status-info strong {
+    display: block;
+    font-size: 12px;
+    color: #fff;
+    margin-top: 3px;
+}
+
+.mini-track {
+    width: 100%;
+    height: 3px;
+    margin-top: 5px;
+    border-radius: 2px;
+    background: #393641;
+    overflow: hidden;
+}
+
+#hunger-fill,
+#thirst-fill {
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    transition: width 500ms ease;
+}
+
+#hunger-fill {
+    background: var(--hunger);
+}
+
+#thirst-fill {
+    background: var(--thirst);
+}
+
+#voice-bars {
+    display: flex;
+    gap: 3px;
+    margin-top: 5px;
+}
+
+.voice-bar {
+    flex: 1;
+    height: 3px;
+    border-radius: 1px;
+    background: #393641;
+}
+
+.voice-bar.active {
+    background: var(--voice);
+}
+
+#zy-radius {
+    position:absolute; bottom:10%; left:50%; transform:translateX(-50%);
+    padding:.75em 1.25em; background:linear-gradient(115deg,#212144f5,#101124f5);
+    border:1px solid #aa91ff88; border-radius:.8em; box-shadow:0 .45em 1.55em #03061755;
+    color:#fff; font:700 clamp(14px,1.56vh,22px) "Segoe UI",sans-serif;
+}
+#zy-radius[hidden]{display:none}
+#voice-status.talking .status-info span{color:var(--active)}
+#voice-status.talking {
+    color: var(--active);
+    background: rgba(25, 65, 48, 0.88);
+}
+
+#voice-status.talking .voice-bar.active {
+    background: var(--active);
+}
+
+/* Runde Minimap */
+
+#minimap {
+    position: absolute;
+    top: 10vh;
+    right: 1.5vw;
+    width: 16vh;
+    text-align: center;
+}
+
+.map-ring {
+    width: 16vh;
+    height: 16vh;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background:
+        linear-gradient(transparent, transparent)
+        padding-box,
+        var(--gradient) border-box;
+    background: transparent;
+    border-color: var(--purple);
+    box-shadow: 0 0 8px rgba(163,69,239,0.25);
+}
+
+#street-name {
+    margin-top: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    text-shadow: 0 2px 4px #000;
+}
+
+#zone-name {
+    margin-top: 3px;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    color: #c7c3d0;
+    text-shadow: 0 2px 4px #000;
+}
+
+/* Fahrzeug HUD */
+
+#vehicle-hud {
+    position: absolute;
+    bottom: 2.2vh;
+    right: 1.5vw;
+    width: clamp(160px, 9vw, 230px);
+    text-shadow: 0 2px 5px #000;
+}
+
+.vehicle-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.vehicle-icon {
+    color: #777580;
+    transition: color 200ms ease;
+}
+
+.vehicle-icon svg {
+    display: block;
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.vehicle-icon.active {
+    color: var(--active);
+}
+
+.vehicle-icon.inactive {
+    color: #d3d0dc;
+}
+
+.vehicle-icon.warning {
+    color: var(--warning);
+}
+
+.vehicle-icon.pulse {
+    animation: warningPulse 1s infinite;
+}
+
+@keyframes warningPulse {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+#vehicle-gear {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.speed-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 4px;
+}
+
+#speed {
+    font-size: clamp(42px, 3vw, 65px);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -2px;
+}
+
+.speed-display span {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #c5c2ce;
+}
+
+#rpm-track {
+    display: flex;
+    gap: 3px;
+    height: 4px;
+    margin-top: 4px;
+}
+
+.rpm-segment {
+    flex: 1;
+    border-radius: 1px;
+    background: rgba(255,255,255,0.15);
+}
+
+.rpm-segment.active {
+    background: var(--segment-color, #a345ef);
+}
+
+.fuel-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+}
+
+.fuel-track {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: #393641;
+    overflow: hidden;
+}
+
+#fuel-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--gradient);
+    transition: width 500ms ease;
+}
+
+#fuel-value {
+    font-size: 10px;
+}
+
+/* ZYVERA Dynamic Animation Settings */
+
+#armor-outline {
+    transition: stroke-dasharray
+        var(--armor-duration, 900ms) ease-out;
+}
+
+#health-fill {
+    transition: width
+        var(--health-duration, 500ms) ease-out;
+}
+
+
+/* ZYVERA Configuration Layout */
+
+.status-row {
+    display: flex;
+}
+
+.status-item {
+    flex: 1;
+}
+
+#health-fill {
+    background: linear-gradient(
+        90deg, #92233e, var(--health)
+    );
+}
+
+.map-ring {
+    background: transparent;
+    border: 2px solid transparent;
+    border-top-color: var(--blue);
+    border-right-color: var(--purple);
+    border-bottom-color: var(--red);
+    border-left-color: var(--purple);
+}
+
+
+/* =====================================
+   ZYVERA SIGNATURE HUD V1.0.1
+   Premium Vehicle Dashboard
+   ===================================== */
+
+#vehicle-hud {
+    width: clamp(220px, 12vw, 320px);
+    padding: 14px 16px;
+    background: linear-gradient(
+        145deg,
+        rgba(25, 23, 35, 0.94),
+        rgba(13, 12, 19, 0.88)
+    );
+    border: 1px solid rgba(163, 69, 239, 0.28);
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.35);
+}
+
+.vehicle-status {
+    gap: 16px;
+    padding-bottom: 5px;
+}
+
+.vehicle-icon svg {
+    width: 23px;
+    height: 23px;
+    stroke-width: 1.8;
+}
+
+.vehicle-icon {
+    color: #777580;
+}
+
+.vehicle-icon.active {
+    color: var(--active);
+    filter: drop-shadow(0 0 4px rgba(112,220,166,0.35));
+}
+
+#vehicle-gear {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.speed-display {
+    margin-top: 6px;
+}
+
+#speed {
+    font-size: clamp(54px, 3.8vw, 88px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -3px;
+}
+
+.speed-display span {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#rpm-track {
+    height: 7px;
+    gap: 3px;
+    margin-top: 10px;
+}
+
+.rpm-segment {
+    background: rgba(255,255,255,0.12);
+    border-radius: 2px;
+}
+
+.rpm-segment.active {
+    box-shadow: 0 0 4px var(--segment-color);
+}
+
+.fuel-display {
+    margin-top: 14px;
+    padding-top: 11px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.fuel-track {
+    height: 6px;
+    border-radius: 3px;
+}
+
+#fuel-value {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.brand-name {
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.65));
+}
+
+#street-name {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#zone-name {
+    font-size: 10px;
+}
+
+
+/* ZYVERA V1.0.2 Street Information */
+
+#street-name {
+    margin-top: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 2px 4px #000,
+                 0 0 6px #000;
+}
+
+#zone-name {
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: #e0dce8;
+    text-shadow: 0 2px 4px #000,
+                 0 0 6px #000;
+}
+
+
+
+/* ZYVERA V1.0.3 Branding Update */
+
+#cash-display {
+    display: none !important;
+}
+
+.brand-subtitle {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+
+    background: var(--gradient);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    filter: drop-shadow(
+        0 1px 3px rgba(0,0,0,0.65)
+    );
+}
+
+
+/* ZYVERA Cruise Control V1.0 */
+
+.vehicle-status {
+    gap: clamp(5px, 0.5vw, 12px);
+}
+
+.vehicle-status .vehicle-icon {
+    flex-shrink: 0;
+}
+
+.vehicle-status .vehicle-icon svg {
+    width: clamp(17px, 1.1vw, 23px);
+    height: clamp(17px, 1.1vw, 23px);
+}
+
+#vehicle-hud.has-beacon .vehicle-status {
+    gap: clamp(5px, 0.38vw, 10px);
+}
+
+#vehicle-beacon.active {
+    color: #55baff;
+    filter: drop-shadow(0 0 4px #147bff);
+}
+
+#vehicle-beacon.active svg path:first-child {
+    fill: #177dff75;
+}
+
+#vehicle-cruise {
+    color: #777580;
+}
+
+#vehicle-cruise.active {
+    color: #70dca6;
+    filter: drop-shadow(0 0 5px #40d99b);
+}
+
+#cruise-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-top: 10px;
+    padding: 7px 8px;
+    border-radius: 5px;
+    background: rgba(64,217,155,0.10);
+    border: 1px solid rgba(64,217,155,0.25);
+    color: #70dca6;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+#cruise-speed {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+
+/* Brinks/Dienst-Anzeige ueber der Lebensanzeige */
+#duty-badge{
+    width:fit-content;
+    margin:0 0 6px 0;
+    padding:3px 10px;
+    border-radius:999px;
+    font-size:10px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-weight:700;
+    color:#08130c;
+    background:linear-gradient(135deg,#6df5a6,#3fd07d);
+    border:1px solid rgba(109,245,166,.9);
+    box-shadow:0 0 12px rgba(109,245,166,.45);
+}
+
+#condition {
+    position: fixed; top: max(115px, 16vh); right: 1.5vw;
+    width: clamp(300px, 20vw, 350px); padding: 18px 20px 16px;
+    border-radius: 12px; border: 1px solid #ffffff20; overflow: hidden;
+    background: radial-gradient(ellipse at 85% 0, #43216959, transparent 62%), #10101af5;
+    font: 14px/1.35 "Segoe UI", Arial, sans-serif; font-variant-numeric: tabular-nums;
+    box-shadow: 0 10px 24px #08071840;
+}
+#condition::before { content:""; position:absolute; inset:0 0 auto; height:3px; background:var(--gradient); }
+#condition header { display:flex; align-items:center; gap:12px; }
+#condition header svg, #condition #v-points { color:#c9b0ff; }
+#condition header small { color:#c9b0ff; font-weight:700; font-size:10px; letter-spacing:1.6px; }
+#condition h2 { margin:0; font-size:22px; line-height:1.2; letter-spacing:-.4px; }
+#condition .vitals { display:grid; grid-template-columns:1fr 1fr; gap:10px 20px; margin:15px 0; padding:13px 0; border-block:1px solid #ffffff1f; }
+#condition .vitals div, #condition .fit-line { display:flex; align-items:baseline; justify-content:space-between; }
+#condition span { color:#cecbd9; font-size:13px; }
+#v-health { color:#ff809c; } #v-energy { color:#77edb7; }
+#condition .fit-track { height:6px; border-radius:4px; background:#ffffff20; overflow:hidden; margin:8px 0 12px; }
+#v-progress { height:100%; background:linear-gradient(90deg,#8c74ff,#d98cff); border-radius:inherit; }
+#condition .fit-line { margin-top:5px; }
+#condition footer { margin-top:13px; padding-top:11px; border-top:1px solid #ffffff20; }
+#condition footer span { color:#f7f5ff; font-weight:600; }
+#condition footer small:not(:empty) { display:block; margin-top:6px; color:#bcb9c9; }
+
+#condition .injuries { padding-bottom:12px; margin-bottom:13px; border-bottom:1px solid #ffffff1f; }
+#condition .injury-heading { display:flex; align-items:center; gap:7px; }
+#condition .injury-heading svg { color:#ff9daf; }
+#condition #injury-count { margin-left:auto; font-size:12px; color:#ffb6c4; font-weight:600; }
+#v-injuries { list-style:none; padding:0; margin:8px 0 0; display:grid; gap:5px; }
+#v-injuries li { display:flex; justify-content:space-between; align-items:center; gap:5px; font-size:13px; }
+#v-injuries b { font-size:12px; font-weight:600; color:#ffb6c4; background:#ff7f9a15; border-radius:5px; padding:3px 7px; }
+#v-injuries .injury-empty { color:#c2bfce; }
+@media (max-height:680px) {
+    #condition { top: max(65px, 12vh); padding:14px 16px; }
+    #condition .vitals { margin:10px 0; padding:9px 0; }
+    #condition .injuries { margin-bottom:9px; padding-bottom:9px; }
+    #condition footer { margin-top:9px; padding-top:8px; }
+}
+@media (max-height:510px) {
+    #condition { transform-origin:top right; transform:scale(.84); }
+}
+
+/* ZY_MAP_RESPONSIVE_1 */
+#hud #minimap {
+    --map-d: min(16vh, 24vw);
+    --map-edge: min(5vw, max(1.5vw, 2.6vh));
+    --label-pad: min(6vh, calc(var(--map-edge) - 0.6vw));
+    right: var(--map-edge);
+    top: 10vh;
+    width: var(--map-d);
+}
+#minimap .map-ring {
+    box-sizing: border-box;
+    width: var(--map-d);
+    height: var(--map-d);
+    border-width: clamp(1px, 0.16vh, 6px);
+    border-radius: 50%;
+}
+#branding .brand-name {
+    font-size: min(3.9vh, 8vw, clamp(24px, 1.9vw, 42px));
+    line-height: 1.12;
+    letter-spacing: min(5px, 0.42vh, 0.9vw);
+}
+#branding .brand-subtitle {
+    font-size: min(1.35vh, 3vw, 10px);
+    line-height: 1.2;
+    letter-spacing: min(3px, 0.3vh, 0.48vw);
+}
+#minimap #street-name, #minimap #zone-name {
+    margin-inline: calc(0px - var(--label-pad));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.16;
+    letter-spacing: normal;
+    text-align: center;
+}
+#minimap #street-name {
+    margin-top: 0.5vh;
+    font-size: min(1.75vh, max(12px, 1.06vh));
+}
+#minimap #zone-name {
+    margin-top: 0.14vh;
+    font-size: min(1.5vh, max(10px, 0.88vh));
+}
+@media (max-height: 650px) {
+    #minimap #street-name, #minimap #zone-name {
+        position: absolute;
+        right: calc(100% + 1.4vh);
+        width: min(48vw, 250px);
+        text-align: right;
+        margin: 0;
+    }
+    #minimap #street-name { bottom: 50%; font-size: min(12px, 3vh); }
+    #minimap #zone-name { top: 50%; font-size: min(10px, 2.5vh); }
+}
+
+/* ZY_MAP_NATIVE_3 */
+#hud #minimap {
+    --rim: calc(var(--map-d) * 0.035);
+    --stroke: clamp(1px, 0.16vh, 6px);
+    isolation: isolate;
+}
+/* Die Spielkarte liegt unter dem HUD. Nur die vier Ecken abdecken. */
+#hud #minimap::before {
+    content: "";
+    position: absolute;
+    top: calc(0px - var(--rim));
+    left: calc(0px - var(--rim));
+    width: calc(var(--map-d) + 2 * var(--rim));
+    height: calc(var(--map-d) + 2 * var(--rim));
+    pointer-events: none;
+    border-radius: 8%;
+    background: radial-gradient(circle closest-side,
+        transparent calc(100% - var(--rim) - var(--stroke)),
+        #131321 calc(100% - var(--rim)),
+        #10101b 100%);
+    box-shadow: inset 0 0 0 1px rgba(173,164,217,.32), 0 2px 9px rgba(0,0,0,.32);
+}
+#hud #minimap .map-ring {
+    position: relative;
+    border-width: var(--stroke);
+    box-shadow: inset 0 0 0.6vh rgba(13,10,22,.55), 0 0 0.45vh rgba(145,82,232,.28);
+}
+@media (min-height: 651px) {
+    #hud #minimap #street-name { margin-top: 0.92vh; }
+}
+
+
+/* ZY_MAP_NO_FRAME_31 */
+#hud #minimap::before {
+    content: none;
+    display: none;
+}
+#hud #minimap .map-ring {
+    /* Als unsichtbaren Platzhalter für die Straßenanzeige behalten. */
+    visibility: hidden;
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+
+/* ZYVERA_RADAR_STYLE_V3 • Kreiszentrum transparent für das echte Radar. */
+html #hud #minimap {
+    --zm-panel: rgba(15, 20, 33, .91);
+    --zm-edge: rgba(196, 209, 250, .25);
+    --zm-type: "Segoe UI", "Arial", sans-serif;
+    pointer-events: none;
+    text-align: center;
+    background: transparent;
+    box-shadow: none;
+}
+html #hud #minimap .map-ring {
+    border-color: #111827 !important;
+    background: transparent !important;
+    box-shadow: inset 0 0 6px rgba(3,8,16,.20);
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 50%;
+}
+html #hud #minimap .map-ring::before,
+html #hud #minimap .map-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    z-index: 2;
+    pointer-events: none;
+    box-sizing: border-box;
+}
+html #hud #minimap .map-ring::before {
+    box-shadow: inset 0 0 5px 1px rgba(8,15,28,.27);
+}
+html #hud #minimap .map-ring::after {
+    border: 2px solid #9683fa;
+}
+@supports (-webkit-mask-composite: xor) {
+    html #hud #minimap .map-ring::after {
+        border: 0;
+        padding: 1.65px;
+        background: linear-gradient(102deg,#b450f3 2%,#9b69f3 35%,#709df6 64%,#42d9f7 99%);
+        -webkit-mask: linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);
+        -webkit-mask-composite: xor;
+    }
+}
+html #hud #minimap .zm-filter {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    z-index: 1;
+    pointer-events: none;
+}
+/* Bestehende Beschriftungen nur gestalten. Kein Verschieben oder Ersetzen von DOM-Knoten. */
+html #hud #minimap :is(#street-name,#zone-name) {
+    font-family: var(--zm-type);
+    color: #fbfcff;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0,0,0,.68);
+}
+html #hud #minimap #street-name { font-weight: 700; }
+html #hud #minimap #zone-name { color: #cdd6f0; }
+html #hud #minimap > :is(#street-name,#zone-name):not(:empty) {
+    box-sizing: border-box;
+    background: var(--zm-panel);
+    box-shadow: inset 0 0 0 1px var(--zm-edge);
+    border-radius: 10px;
+    padding: 4px 5px;
+    margin-top: 5px;
+    width: 100%;
+    line-height: 1.17;
+    overflow-wrap: anywhere;
+}
+@supports selector(div:has(+ div)) {
+    html #hud #minimap > #street-name:not(:empty):has(+ #zone-name:not(:empty):not([hidden])) {
+        padding-bottom: 1px;
+        border-radius: 10px 10px 0 0;
+        box-shadow: inset 1px 1px 0 var(--zm-edge), inset -1px 0 0 var(--zm-edge);
+    }
+    html #hud #minimap > #street-name:not(:empty):not([hidden]) + #zone-name:not(:empty) {
+        margin-top: 0;
+        padding-top: 0;
+        border-radius: 0 0 10px 10px;
+        box-shadow: inset 1px -1px 0 var(--zm-edge), inset -1px 0 0 var(--zm-edge);
+    }
+}
+
+/* ZY_HUD_LAYOUT_5 */
+:root {
+    --zy-edge: min(5vw, max(1.5vw, 2.6vh));
+    --zy-header: 2vh;
+    --zy-map-top: 10vh;
+    --zy-diameter: min(16vh, 24vw);
+}
+#hud #branding {
+    right: var(--zy-edge);
+    top: var(--zy-header);
+}
+#branding .brand-name {
+    font-size: min(3.9vh, 8vw, clamp(24px, 1.9vw, 42px));
+    line-height: 1.12;
+    letter-spacing: min(5px, .42vh, .9vw);
+}
+#branding .brand-subtitle {
+    font-size: min(1.35vh, 3vw, 10px);
+    line-height: 1.2;
+    letter-spacing: min(3px, .3vh, .48vw);
+}
+#hud #minimap {
+    --map-d: var(--zy-diameter);
+    --map-edge: var(--zy-map-edge, var(--zy-edge)); /* ZY_MAP_1980_X */
+    --label-pad: min(5vh, calc(var(--map-edge) - .55vw));
+    width: var(--map-d);
+    top: var(--zy-map-top);
+    right: var(--map-edge);
+    left: auto;
+}
+#hud #minimap .map-ring {
+    box-sizing: border-box;
+    width: var(--map-d);
+    height: var(--map-d);
+    border-radius: 50%;
+}
+#hud #minimap :is(#street-name, #zone-name) {
+    position: static;
+    width: auto;
+    margin-inline: calc(0px - var(--label-pad));
+    line-height: 1.16;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    text-align: center;
+    letter-spacing: normal;
+}
+#hud #minimap #street-name {
+    font-size: clamp(11px, 1.3vh, 22px);
+    margin-top: max(5px, .86vh);
+}
+#hud #minimap #zone-name {
+    font-size: clamp(10px, 1.05vh, 18px);
+    margin-top: max(2px, .18vh);
+}
+/* Das geöffnete Wohlbefinden-Fenster lässt rechts Platz für die Karte. */
+#hud:not([hidden]):has(#minimap:not([hidden])) ~ #condition {
+    right: calc(var(--zy-map-edge, var(--zy-edge)) + var(--zy-diameter) + 2.5vh);
+}
+
+/* ZY_HUD_VIEWPORT_6 */
+@media (min-width: 1050px) and (min-height: 700px) and (min-aspect-ratio: 3/2) {
+    #hud {
+        --zy-bottom: max(3.2vh, var(--zy-header, 2vh));
+    }
+    #hud #player-status, #hud #vehicle-hud { bottom: var(--zy-bottom); }
+    #hud #player-status {
+        left: var(--zy-edge);
+        width: clamp(265px, 15vw, 315px);
+    }
+    #hud #vehicle-hud { right: var(--zy-edge); }
+    #hud .status-info span { font-size: 9px; letter-spacing: .3px; }
+    #hud .status-info strong { font-size: 13px; }
+    #hud .health-content { font-size: 12px; }
+    #hud #branding {
+        width: var(--zy-diameter);
+        text-align: center;
+        white-space: nowrap;
+        filter: drop-shadow(0 1px 3px #000b);
+    }
+    #hud .brand-name {
+        font-size: min(2.96vh, 52px);
+        letter-spacing: .075em;
+        padding-left: .075em;
+    }
+    #hud .brand-subtitle {
+        font-size: min(1.01vh, 17px);
+        letter-spacing: .19em;
+        padding-left: .19em;
+    }
+    #hud #cash-display {
+        margin-top: .35vh;
+        justify-content: center;
+        line-height: 1.1;
+    }
+    #hud #cash { font-size: min(1.65vh, 24px); }
+    #hud #minimap #street-name { font-size: clamp(12px, 1.42vh, 24px); }
+    #hud #minimap #zone-name { font-size: clamp(11px, 1.18vh, 20px); }
+    #hud #minimap :is(#street-name, #zone-name) {
+        text-shadow: 0 1px 3px #000, 0 0 6px #000;
+    }
+}
